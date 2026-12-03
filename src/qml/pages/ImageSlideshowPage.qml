@@ -39,8 +39,6 @@ import Nemo.Controls
 
 Page {
     id: imageSlideshow
-    width: parent.width;
-    height: parent.height;
 
     headerTools: HeaderToolsLayout {
         showBackButton: true

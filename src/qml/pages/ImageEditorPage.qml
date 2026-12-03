@@ -28,9 +28,6 @@ import org.glacier.imageeditor 1.0
 Page {
     id: imageEditor
 
-    width: parent.width;
-    height: parent.height;
-
     property alias source: editableImage.source
     property bool edited: false
 

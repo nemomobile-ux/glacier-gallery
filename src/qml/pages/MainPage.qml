@@ -42,8 +42,6 @@ import org.nemomobile.gallery 1.0
 
 Page {
     id: mainPage
-    width: parent.width;
-    height: parent.height;
     headerTools: mainTools
 
     GalleryView {
