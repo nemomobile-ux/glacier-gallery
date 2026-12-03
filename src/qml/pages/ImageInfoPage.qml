@@ -75,7 +75,13 @@ Page {
         ListElement { title: qsTr("Last modified: %1"); field: "lastModified" }
 //        ListElement { title: qsTr("Date taken: %1"); field: "dateTaken"}
 //        ListElement { title: qsTr("Size: %1 B"); field: "fileSize" }
-        ListElement { title: qsTr("Orientation: %1˚"); field: "orientation"}
+        ListElement { title: qsTr("Orientation: %1˚"); field: "orientation";
+            pretty: function(input) {
+                var degrees = { "top": 0, "right": 90, "bottom": 180, "left": 270 };
+                var name = String(input).replace(/[^#]*#orientation-/g, "");
+                return (degrees[name] !== undefined) ? degrees[name] : name;
+            }
+        }
         ListElement { title: qsTr("Exposure time: %1/1000"); field: "exposureTime"; pretty: function(input) { return input*1000; } }
         ListElement { title: qsTr("fNumber: %1"); field: "fNumber"}
         ListElement { title: qsTr("Flash Enabled: %1 "); field: "flashEnabled"; pretty: function(input) { return String(input).replace(/[^#]*#/g, "");}}
@@ -92,7 +98,6 @@ Page {
     ListView {
         anchors.fill: parent
         anchors.margins: Theme.itemSpacingMedium
-        spacing: Theme.itemSpacingSmall
 
         model: galleryModel.isVideo(visibleIndex) ? videoElements : imageElements;
         delegate: Text {
@@ -102,9 +107,12 @@ Page {
 
             wrapMode: Text.Wrap
             width: (parent != null) ?  parent.width : Theme.itemWidthLarge
+            bottomPadding: Theme.itemSpacingSmall
+            visible: value !== "" && value !== "NaN"
+            height: visible ? implicitHeight : 0
 
             property var unformattedValue: galleryModel.get(visibleIndex)[field]
-            property string value: (pretty !== undefined) ? pretty(unformattedValue) : unformattedValue;
+            property string value: (unformattedValue === undefined) ? "" : (pretty !== undefined) ? pretty(unformattedValue) : unformattedValue;
             text: String(title).arg(value)
         }
     }

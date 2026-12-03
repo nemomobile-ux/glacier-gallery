@@ -366,18 +366,18 @@ QString TrackerGalleryModel::buildQuery() const
         typeFilter = QStringLiteral("{ ?r a nfo:Image } UNION { ?r a nfo:Video } .");
     }
 
-    QString orderExpr = QStringLiteral("nfo:fileName(?r)");
+    QString orderExpr = QStringLiteral("?fileName");
     if (m_sortProperty == QStringLiteral("lastModified")) {
         orderExpr = QStringLiteral("?lastModified");
     } else if (m_sortProperty == QStringLiteral("fileName")) {
-        orderExpr = QStringLiteral("nfo:fileName(?r)");
+        orderExpr = QStringLiteral("?fileName");
     } else if (m_sortProperty.isEmpty()) {
-        orderExpr = QStringLiteral("nfo:fileName(?r)");
+        orderExpr = QStringLiteral("?fileName");
     }
 
     // Best-effort mapping of properties from Tracker ontologies.
     const QString sparql = QStringLiteral(
-        "SELECT "
+        "SELECT DISTINCT "
         "  ?url ?fileName ?fileSize ?lastModified ?mimeType ?orientation "
         "  ?latitude ?longitude ?altitude ?dateTaken ?created "
         "  ?exposureTime ?fNumber ?flashEnabled ?focalLength ?meteringMode ?whiteBalance "
@@ -387,16 +387,15 @@ QString TrackerGalleryModel::buildQuery() const
         "  OPTIONAL { ?r nie:isStoredAs ?f . ?f nie:url ?fileUrl . } "
         "  OPTIONAL { ?r nie:url ?resUrl . } "
         "  BIND(COALESCE(?fileUrl, ?resUrl) AS ?url) "
-        "  OPTIONAL { ?r nfo:fileName ?fileName . } "
-        "  OPTIONAL { ?r nfo:fileSize ?fileSize . } "
-        "  OPTIONAL { ?r nfo:fileLastModified ?lastModified . } "
+        "  OPTIONAL { ?r nie:isStoredAs ?nameFile . ?nameFile nfo:fileName ?fileName . } "
+        "  OPTIONAL { ?r nie:isStoredAs ?sizeFile . ?sizeFile nfo:fileSize ?fileSize . } "
+        "  OPTIONAL { ?r nie:isStoredAs ?dateFile . ?dateFile nfo:fileLastModified ?lastModified . } "
         "  OPTIONAL { ?r nie:mimeType ?mimeType . } "
         "  OPTIONAL { ?r nfo:orientation ?orientation . } "
-        "  OPTIONAL { ?r slo:latitude ?latitude . } "
-        "  OPTIONAL { ?r slo:longitude ?longitude . } "
-        "  OPTIONAL { ?r slo:altitude ?altitude . } "
+        "  OPTIONAL { ?r slo:location ?loc . ?loc slo:latitude ?latitude . } "
+        "  OPTIONAL { ?r slo:location ?loc2 . ?loc2 slo:longitude ?longitude . } "
+        "  OPTIONAL { ?r slo:location ?loc3 . ?loc3 slo:altitude ?altitude . } "
         "  OPTIONAL { ?r nmm:exposureTime ?exposureTime . } "
-        "  OPTIONAL { ?r nmm:fNumber ?fNumber . } "
         "  OPTIONAL { ?r nmm:fnumber ?fNumber . } "
         "  OPTIONAL { ?r nmm:flash ?flashEnabled . } "
         "  OPTIONAL { ?r nmm:focalLength ?focalLength . } "
@@ -433,23 +432,23 @@ void TrackerGalleryModel::refresh()
             typeFilter = QStringLiteral("{ ?r a nfo:Image } UNION { ?r a nfo:Video } .");
         }
 
-        QString orderExpr = QStringLiteral("nfo:fileName(?r)");
+        QString orderExpr = QStringLiteral("?fileName");
         if (m_sortProperty == QStringLiteral("lastModified")) {
             orderExpr = QStringLiteral("?lastModified");
         } else if (m_sortProperty == QStringLiteral("fileName") || m_sortProperty.isEmpty()) {
-            orderExpr = QStringLiteral("nfo:fileName(?r)");
+            orderExpr = QStringLiteral("?fileName");
         }
 
         return QStringLiteral(
-            "SELECT ?url ?fileName ?fileSize ?lastModified ?mimeType ?created ?duration ?frameRate "
+            "SELECT DISTINCT ?url ?fileName ?fileSize ?lastModified ?mimeType ?created ?duration ?frameRate "
             "WHERE { "
             "  %1 "
             "  OPTIONAL { ?r nie:isStoredAs ?f . ?f nie:url ?fileUrl . } "
             "  OPTIONAL { ?r nie:url ?resUrl . } "
             "  BIND(COALESCE(?fileUrl, ?resUrl) AS ?url) "
-            "  OPTIONAL { ?r nfo:fileName ?fileName . } "
-            "  OPTIONAL { ?r nfo:fileSize ?fileSize . } "
-            "  OPTIONAL { ?r nfo:fileLastModified ?lastModified . } "
+            "  OPTIONAL { ?r nie:isStoredAs ?nameFile . ?nameFile nfo:fileName ?fileName . } "
+            "  OPTIONAL { ?r nie:isStoredAs ?sizeFile . ?sizeFile nfo:fileSize ?fileSize . } "
+            "  OPTIONAL { ?r nie:isStoredAs ?dateFile . ?dateFile nfo:fileLastModified ?lastModified . } "
             "  OPTIONAL { ?r nie:mimeType ?mimeType . } "
             "  OPTIONAL { ?r nie:contentCreated ?created . } "
             "  OPTIONAL { ?r nfo:duration ?duration . } "
