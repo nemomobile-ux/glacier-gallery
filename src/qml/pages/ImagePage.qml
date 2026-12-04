@@ -155,6 +155,13 @@ Page {
 
             flickTo.start()
         }
+
+        onCanceled: {
+            firstPressX = 0
+            moving = false
+            flickTo.to = 0
+            flickTo.start()
+        }
     }
 
     DownListView{
