@@ -41,8 +41,6 @@ import "../components"
 
 Page {
     id: imageController
-    width: parent.width;
-    height: parent.height;
 
     property variant galleryModel
     property int parameterIndex: -1

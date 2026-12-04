@@ -43,8 +43,6 @@ Page {
     property alias videoSource: videoItem.source
 
     allowedOrientations: Qt.LandscapeOrientation
-    height: parent.height;
-    width: parent.width;
 
     headerTools: HeaderToolsLayout {
         showBackButton: true
