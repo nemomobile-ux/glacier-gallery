@@ -41,9 +41,6 @@ Page {
 
     id: imageEditor
 
-    width: parent.width;
-    height: parent.height;
-
     headerTools: HeaderToolsLayout {
         showBackButton: true
         title: qsTr("Details")

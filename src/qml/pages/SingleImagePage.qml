@@ -41,9 +41,6 @@ import "../components"
 Page {
     id: singleImagePage
 
-    width: parent.width;
-    height: parent.height;
-
     //filename of the element we're showing
     property alias imageSource: singleImage.imageSource
 
