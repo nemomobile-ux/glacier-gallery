@@ -1,12 +1,13 @@
-find_package(Qt6 ${QT_MIN_VERSION} COMPONENTS Test REQUIRED)
+find_package(Qt6 ${QT_MIN_VERSION} COMPONENTS Concurrent QuickTest Test REQUIRED)
 pkg_check_modules(TRACKER tracker-sparql-3.0 REQUIRED IMPORTED_TARGET)
 
 add_executable(tst_trackergallerymodel
 	tst_trackergallerymodel.cpp
-	../src/trackergallerymodel.cpp
-	../src/trackergallerymodel.h)
-target_include_directories(tst_trackergallerymodel PRIVATE ../src)
+	../src/galleryplugin/trackergallerymodel.cpp
+	../src/galleryplugin/trackergallerymodel.h)
+target_include_directories(tst_trackergallerymodel PRIVATE ../src/galleryplugin)
 target_link_libraries(tst_trackergallerymodel
+	Qt6::Concurrent
 	Qt6::Core
 	Qt6::Test
 	PkgConfig::TRACKER)
@@ -28,10 +29,12 @@ target_link_libraries(ui-steps-indexer
 set(UI_STEPS_QML ${CMAKE_CURRENT_BINARY_DIR}/qml)
 add_custom_target(ui-steps-qml ALL
 	COMMAND ${CMAKE_COMMAND} -E make_directory ${UI_STEPS_QML}/org/glacier/imageeditor
-	COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/src/qml/api ${UI_STEPS_QML}/org/nemomobile/gallery
+	COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/src/galleryplugin/qml
+		${UI_STEPS_QML}/org/nemomobile/gallery
+	COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:glaciergallery> ${UI_STEPS_QML}/org/nemomobile/gallery/
 	COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/src/editorplugin/qmldir
 		$<TARGET_FILE:glacierimageeditor> ${UI_STEPS_QML}/org/glacier/imageeditor/
-	DEPENDS glacierimageeditor)
+	DEPENDS glaciergallery glacierimageeditor)
 
 set(UI_STEPS_HOME ${CMAKE_CURRENT_BINARY_DIR}/ui-steps-home)
 set(UI_STEPS_ENVIRONMENT
@@ -44,6 +47,10 @@ set(UI_STEPS_ENVIRONMENT
 
 add_test(NAME ui_steps COMMAND dbus-run-session -- $<TARGET_FILE:ui-steps-indexer> ${UI_STEPS_HOME}/Pictures
 	$<TARGET_FILE:glacier-gallery>)
+# GalleryModel used from the QML of another application, with the pictures of the stand-in indexer
+add_subdirectory(tst_gallerymodel)
+add_test(NAME tst_gallerymodel COMMAND dbus-run-session -- $<TARGET_FILE:ui-steps-indexer> ${UI_STEPS_HOME}/Pictures
+	$<TARGET_FILE:tst_gallerymodel>)
 add_test(NAME ui_steps_empty COMMAND dbus-run-session -- $<TARGET_FILE:ui-steps-indexer> --empty
 	${UI_STEPS_HOME}/Pictures $<TARGET_FILE:glacier-gallery>)
 # Without the indexer the gallery shows an error. The bus starts no service, so an installed indexer stays off.
@@ -55,7 +62,8 @@ set_tests_properties(ui_steps PROPERTIES
 	ENVIRONMENT "${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery.steps")
 set_tests_properties(ui_steps_empty PROPERTIES
 	ENVIRONMENT "${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery-empty.steps")
-set_tests_properties(ui_steps ui_steps_empty ui_steps_no_index PROPERTIES
+set_tests_properties(tst_gallerymodel PROPERTIES ENVIRONMENT "${UI_STEPS_ENVIRONMENT}")
+set_tests_properties(ui_steps ui_steps_empty ui_steps_no_index tst_gallerymodel PROPERTIES
 	TIMEOUT 300
 	RUN_SERIAL TRUE
 	ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${UI_STEPS_QML}")

@@ -13,18 +13,16 @@ function(FindQtInstallQml)
 endfunction()
 
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(TRACKER tracker-sparql-3.0 REQUIRED IMPORTED_TARGET)
 
 set(SRC
 	main.cpp
 	gallery.cpp
-	gallery.h
-	trackergallerymodel.cpp
-	trackergallerymodel.h)
+	gallery.h)
 
 qt_add_resources(RESOURCES qml/glacier-gallery.qrc)
 
 add_subdirectory(editorplugin)
+add_subdirectory(galleryplugin)
 
 add_executable(glacier-gallery ${SRC} ${RESOURCES})
 
@@ -33,14 +31,7 @@ target_link_libraries(glacier-gallery
 	Qt6::Qml
 	Qt6::Quick
 	Glacier::App
-	PkgConfig::LIBRESOURCEQT
-	PkgConfig::TRACKER)
+	PkgConfig::LIBRESOURCEQT)
 
 install(TARGETS glacier-gallery RUNTIME
 	DESTINATION ${CMAKE_INSTALL_BINDIR})
-
-FindQtInstallQml()
-
-install(DIRECTORY qml/api/
-	DESTINATION
-        ${QT_INSTALL_QML}/org/nemomobile/gallery)

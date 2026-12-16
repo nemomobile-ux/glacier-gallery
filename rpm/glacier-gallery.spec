@@ -16,6 +16,7 @@ BuildRequires:  pkgconfig(Qt6Core)
 BuildRequires:  pkgconfig(Qt6Quick)
 BuildRequires:  pkgconfig(Qt6Gui)
 BuildRequires:  pkgconfig(Qt6Qml)
+BuildRequires:  pkgconfig(Qt6Concurrent)
 BuildRequires:  pkgconfig(libresourceqt6)
 BuildRequires:  pkgconfig(tracker-sparql-3.0)
 BuildRequires:  desktop-file-utils
