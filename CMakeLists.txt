@@ -25,7 +25,13 @@ else()
 	set_property(GLOBAL APPEND PROPERTY PACKAGES_NOT_FOUND libresourceqt6)
 endif()
 
+option(BUILD_TESTS "Build the tests" OFF)
+
 add_subdirectory(src)
+if(BUILD_TESTS)
+	enable_testing()
+	add_subdirectory(tests)
+endif()
 
 # Translations
 file(GLOB TS_FILES translations/*.ts)
