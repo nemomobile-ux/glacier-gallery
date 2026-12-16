@@ -45,7 +45,6 @@ ApplicationWindow {
 
     initialPage: MainPage {}
 
-    contentOrientation: Screen.orientation
 
     DBusAdaptor {
         id: openFileAdaptor
