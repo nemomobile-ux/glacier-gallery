@@ -107,6 +107,7 @@ private:
     void setLoading(bool loading);
     void setError(bool error);
     void applyResults(const QVector<QVariantMap>& items, bool ok);
+    QString typeFilter() const;
     QString buildQuery() const;
 
     QVector<Item> m_items;

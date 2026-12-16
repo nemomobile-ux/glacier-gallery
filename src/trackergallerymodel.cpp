@@ -355,17 +355,23 @@ void TrackerGalleryModel::applyResults(const QVector<QVariantMap>& items, bool o
     emit countChanged();
 }
 
+// Select by MIME type: the indexer sets nfo:Image and nfo:Video only after it has read the file, and it refuses to read
+// files on kernels without Landlock.
+QString TrackerGalleryModel::typeFilter() const
+{
+    const QString images = QStringLiteral("STRSTARTS(?type, \"image/\")");
+    const QString videos = QStringLiteral("STRSTARTS(?type, \"video/\")");
+    QString condition = images + QStringLiteral(" || ") + videos;
+    if (m_filterMode == QStringLiteral("images")) {
+        condition = images;
+    } else if (m_filterMode == QStringLiteral("videos")) {
+        condition = videos;
+    }
+    return QStringLiteral("?r nie:mimeType ?type . FILTER(%1)").arg(condition);
+}
+
 QString TrackerGalleryModel::buildQuery() const
 {
-    QString typeFilter;
-    if (m_filterMode == QStringLiteral("images")) {
-        typeFilter = QStringLiteral("?r a nfo:Image .");
-    } else if (m_filterMode == QStringLiteral("videos")) {
-        typeFilter = QStringLiteral("?r a nfo:Video .");
-    } else {
-        typeFilter = QStringLiteral("{ ?r a nfo:Image } UNION { ?r a nfo:Video } .");
-    }
-
     QString orderExpr = QStringLiteral("?fileName");
     if (m_sortProperty == QStringLiteral("lastModified")) {
         orderExpr = QStringLiteral("?lastModified");
@@ -411,7 +417,7 @@ QString TrackerGalleryModel::buildQuery() const
         "} "
         "ORDER BY ASC(%2)");
 
-    return sparql.arg(typeFilter, orderExpr);
+    return sparql.arg(typeFilter(), orderExpr);
 }
 
 void TrackerGalleryModel::refresh()
@@ -423,15 +429,6 @@ void TrackerGalleryModel::refresh()
     const QString sparql = buildQuery();
 
     const QString coreSparql = [this]() {
-        QString typeFilter;
-        if (m_filterMode == QStringLiteral("images")) {
-            typeFilter = QStringLiteral("?r a nfo:Image .");
-        } else if (m_filterMode == QStringLiteral("videos")) {
-            typeFilter = QStringLiteral("?r a nfo:Video .");
-        } else {
-            typeFilter = QStringLiteral("{ ?r a nfo:Image } UNION { ?r a nfo:Video } .");
-        }
-
         QString orderExpr = QStringLiteral("?fileName");
         if (m_sortProperty == QStringLiteral("lastModified")) {
             orderExpr = QStringLiteral("?lastModified");
@@ -456,7 +453,7 @@ void TrackerGalleryModel::refresh()
             "  FILTER(BOUND(?url)) "
             "} "
             "ORDER BY ASC(%2)")
-            .arg(typeFilter, orderExpr);
+            .arg(typeFilter(), orderExpr);
     }();
 
     // Run the blocking Tracker query off the UI thread.
