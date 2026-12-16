@@ -36,11 +36,10 @@
 
 #include <QDateTime>
 #include <QDebug>
-#include <QMetaObject>
+#include <QFuture>
 #include <QUrl>
+#include <QtConcurrent>
 #include <QtGlobal>
-
-#include <thread>
 
 namespace {
 
@@ -459,17 +458,19 @@ void TrackerGalleryModel::refresh()
             .arg(typeFilter, orderExpr);
     }();
 
-    // Run the blocking Tracker query off the UI thread.
-    std::thread([this, generation, sparql, coreSparql]() {
+    // Run the blocking Tracker query off the UI thread. The result is dropped if the model is destroyed meanwhile.
+    QFuture<QPair<bool, QVector<QVariantMap>>> future = QtConcurrent::run([sparql, coreSparql]() {
         bool ok = false;
         QVector<QVariantMap> results = runQuery(sparql, ok);
         if (!ok) {
             qWarning() << "Falling back to core Tracker query";
             results = runQuery(coreSparql, ok);
         }
-        QMetaObject::invokeMethod(this, [this, generation, ok, results]() {
-            if (generation != m_queryGeneration)
-                return; // stale result
-            applyResults(results, ok); }, Qt::QueuedConnection);
-    }).detach();
+        return qMakePair(ok, results);
+    });
+    future.then(this, [this, generation](const QPair<bool, QVector<QVariantMap>>& result) {
+        if (generation != m_queryGeneration)
+            return; // stale result
+        applyResults(result.second, result.first);
+    });
 }
