@@ -3,8 +3,8 @@ Version=1.0
 Type=Application
 Terminal=false
 Name=Gallery
+Exec=/usr/bin/glacier-gallery %f
 NoDisplay=true
-X-Window-Icon=
 X-Osso-Type=application/x-executable
 MimeType=image/*;video/*;
 
