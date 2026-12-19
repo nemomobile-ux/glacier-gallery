@@ -87,10 +87,13 @@ wait 1000
 shot 14-editor-crop
 # Make crop applies the crop frame; the save tool writes the file
 tap 640 768
+waitfor !pageStack.currentItem.children[0].children[0].cropping
 wait 1000
 shot 15-editor-cropped
 tap 32 29
-wait 1000
+waitfor pageStack.currentItem.source.endsWith("/harbour_1.png")
+# The frame covered the whole rotated picture: the saved file has its size
+expect (i => i.sourceSize.width === 480 && i.sourceSize.height === 640)(Qt.createQmlObject('import QtQuick; Image { source: "file://' + pageStack.currentItem.source + '" }', pageStack.currentItem))
 tap 32 768
 waitfor pageStack.depth === 2 && !pageStack.busy
 tap 32 768
