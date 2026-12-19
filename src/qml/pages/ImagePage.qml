@@ -67,6 +67,17 @@ Page {
 
     clip: true
 
+    // The right arrow and space show the next picture. The window takes the left arrow: it goes back.
+    StackView.onActivated: forceActiveFocus()
+    Keys.onRightPressed: showNext()
+    Keys.onSpacePressed: showNext()
+
+    function showNext() {
+        if (parameterIndex < galleryModel.count - 1) {
+            parameterIndex++
+        }
+    }
+
     ImageContainer {
         id: previosImage;
         anchors.right: currentImage.left

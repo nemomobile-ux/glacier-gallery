@@ -60,6 +60,13 @@ tap 420 760
 waitfor pageStack.currentItem.parameterIndex !== 1
 wait 1000
 shot 09-image-from-strip
+# The keys: right and space show the next picture
+js pageStack.currentItem.parameterIndex = 1
+key Right
+waitfor pageStack.currentItem.parameterIndex === 2
+# type sends the quotes too, which do nothing
+type " "
+waitfor pageStack.currentItem.parameterIndex === 3
 js pageStack.currentItem.parameterIndex = 2
 wait 500
 
