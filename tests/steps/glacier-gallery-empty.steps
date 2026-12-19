@@ -1,0 +1,20 @@
+# glacier-gallery without pictures: the text of an empty gallery, the drawer with a disabled Slideshow button.
+# Landscape 1280x800, then portrait 480x800. The main page has two texts: the first says the gallery is empty,
+# the second shows an error.
+js __window.width = 1280
+js __window.height = 800
+waitfor pageStack.depth === 1 && !pageStack.busy
+waitfor !pageStack.get(0).children[0].children[0].model.loading
+wait 1000
+shot empty-01-landscape
+tap 32 400
+wait 1000
+shot empty-02-drawer
+tap 120 360
+wait 500
+expect pageStack.depth === 1
+js header.closeDrawer()
+js __window.width = 480
+js __window.height = 800
+wait 1500
+shot empty-03-portrait

@@ -1,0 +1,21 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  tests:
+    uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
+    with:
+      package: glacier-gallery
+      # The tests need these: the private session bus, the text parser of the index (localsearch brings it), the
+      # QML modules, the font and the icons of the theme
+      extra-packages: >-
+        dbus-1 localsearch qt6-declarative-imports qtquickcontrols-nemo qt6qmlimport(Nemo.DBus)
+        qt6qmlimport(Nemo.Thumbnailer) qt6qmlimport(QtMultimedia) google-opensans-fonts nemo-theme-glacier
+      plain: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
+        cmake --build build
+        ctest --test-dir build --output-on-failure
