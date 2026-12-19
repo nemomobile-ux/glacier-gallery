@@ -60,7 +60,7 @@ Page {
         Label {
             text: qsTr("No photo has been taken yet")
             anchors.centerIn: parent
-            visible: (gallery.count === 0) && !gallery.loading
+            visible: (gallery.count === 0) && !gallery.loading && !gallery.error
         }
 
         Label {

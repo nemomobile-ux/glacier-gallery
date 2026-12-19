@@ -46,11 +46,16 @@ add_test(NAME ui_steps COMMAND dbus-run-session -- $<TARGET_FILE:ui-steps-indexe
 	$<TARGET_FILE:glacier-gallery>)
 add_test(NAME ui_steps_empty COMMAND dbus-run-session -- $<TARGET_FILE:ui-steps-indexer> --empty
 	${UI_STEPS_HOME}/Pictures $<TARGET_FILE:glacier-gallery>)
+# Without the indexer the gallery shows an error. The bus starts no service, so an installed indexer stays off.
+add_test(NAME ui_steps_no_index COMMAND dbus-run-session --config-file=${CMAKE_CURRENT_SOURCE_DIR}/no-services-bus.conf
+	-- $<TARGET_FILE:glacier-gallery>)
+set_tests_properties(ui_steps_no_index PROPERTIES ENVIRONMENT
+	"${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery-no-index.steps")
 set_tests_properties(ui_steps PROPERTIES
 	ENVIRONMENT "${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery.steps")
 set_tests_properties(ui_steps_empty PROPERTIES
 	ENVIRONMENT "${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery-empty.steps")
-set_tests_properties(ui_steps ui_steps_empty PROPERTIES
+set_tests_properties(ui_steps ui_steps_empty ui_steps_no_index PROPERTIES
 	TIMEOUT 300
 	RUN_SERIAL TRUE
 	ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${UI_STEPS_QML}")
