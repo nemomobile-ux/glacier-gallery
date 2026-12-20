@@ -13,3 +13,44 @@ target_link_libraries(tst_trackergallerymodel
 
 # The test takes the bus name of the indexer, so it needs its own session bus
 add_test(NAME tst_trackergallerymodel COMMAND dbus-run-session -- $<TARGET_FILE:tst_trackergallerymodel>)
+
+# UI steps: tests/steps/*.steps run in the application (libglacierapp 1.2.11 runs GLACIER_TEST_STEPS). A stand-in
+# indexer draws the pictures and offers them on a private session bus. Screenshots go to build/screenshots, which
+# the CI uploads.
+find_package(Glacier 1.2.11 COMPONENTS App REQUIRED)
+
+add_executable(ui-steps-indexer ui-steps-indexer.cpp)
+target_link_libraries(ui-steps-indexer
+	Qt6::Gui
+	PkgConfig::TRACKER)
+
+# The QML modules of the application as they are installed: the API of the gallery and the editor plugin
+set(UI_STEPS_QML ${CMAKE_CURRENT_BINARY_DIR}/qml)
+add_custom_target(ui-steps-qml ALL
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${UI_STEPS_QML}/org/glacier/imageeditor
+	COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/src/qml/api ${UI_STEPS_QML}/org/nemomobile/gallery
+	COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/src/editorplugin/qmldir
+		$<TARGET_FILE:glacierimageeditor> ${UI_STEPS_QML}/org/glacier/imageeditor/
+	DEPENDS glacierimageeditor)
+
+set(UI_STEPS_HOME ${CMAKE_CURRENT_BINARY_DIR}/ui-steps-home)
+set(UI_STEPS_ENVIRONMENT
+	QT_QPA_PLATFORM=offscreen
+	HOME=${UI_STEPS_HOME}
+	XDG_CONFIG_HOME=${UI_STEPS_HOME}/.config
+	XDG_DATA_HOME=${UI_STEPS_HOME}/.local/share
+	XDG_CACHE_HOME=${UI_STEPS_HOME}/.cache
+	GLACIER_TEST_DIR=${CMAKE_BINARY_DIR}/screenshots)
+
+add_test(NAME ui_steps COMMAND dbus-run-session -- $<TARGET_FILE:ui-steps-indexer> ${UI_STEPS_HOME}/Pictures
+	$<TARGET_FILE:glacier-gallery>)
+add_test(NAME ui_steps_empty COMMAND dbus-run-session -- $<TARGET_FILE:ui-steps-indexer> --empty
+	${UI_STEPS_HOME}/Pictures $<TARGET_FILE:glacier-gallery>)
+set_tests_properties(ui_steps PROPERTIES
+	ENVIRONMENT "${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery.steps")
+set_tests_properties(ui_steps_empty PROPERTIES
+	ENVIRONMENT "${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery-empty.steps")
+set_tests_properties(ui_steps ui_steps_empty PROPERTIES
+	TIMEOUT 300
+	RUN_SERIAL TRUE
+	ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${UI_STEPS_QML}")
