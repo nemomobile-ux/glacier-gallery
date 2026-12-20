@@ -1,0 +1,9 @@
+# glacier-gallery without the file indexer: only the error text shows, not the text of an empty gallery.
+# The texts are the visible items with a text in the main page.
+js __window.width = 1280
+js __window.height = 800
+waitfor pageStack.depth === 1 && !pageStack.busy
+waitfor pageStack.get(0).children[0].children[0].model.error
+wait 500
+shot no-index-01
+expect pageStack.get(0).children[0].children[0].children.filter(c => c.visible && c.text).map(c => c.text).join() === "Error loading images"
