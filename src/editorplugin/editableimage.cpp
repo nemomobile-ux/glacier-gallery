@@ -195,7 +195,14 @@ void EditableImage::makeCrop()
         return;
     }
 
-    m_imageCache.append(m_imageCache.last().copy(m_cropperRect.toRect()));
+    // The frame is in the coordinates of the item; the picture is drawn scaled into m_imageRect
+    const QImage& image = m_imageCache.last();
+    const qreal scale = image.width() / m_imageRect.width();
+    const QRectF area((m_cropperRect.x() - m_imageRect.x()) * scale, (m_cropperRect.y() - m_imageRect.y()) * scale,
+        m_cropperRect.width() * scale, m_cropperRect.height() * scale);
+    m_imageCache.append(image.copy(area.toRect().intersected(image.rect())));
+    m_cropperRect = QRectF();
+    setCropping(false);
     update();
 }
 
