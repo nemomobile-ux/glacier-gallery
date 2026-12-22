@@ -63,13 +63,13 @@ ApplicationWindow {
         }
     }
 
-    function displayFile(filename) {
-        switch (gallery.isVideo(filename)) {
+    function displayFile(fileUrl) {
+        switch (gallery.isVideo(fileUrl)) {
         case 0:
-            pageStack.push(Qt.resolvedUrl("pages/SingleImagePage.qml"), { imageSource: "file:"+filename })
+            pageStack.push(Qt.resolvedUrl("pages/SingleImagePage.qml"), { imageSource: fileUrl })
             break
         case 1:
-            pageStack.push(Qt.resolvedUrl("components/VideoPlayer.qml"), { videoSource: "file:"+filename })
+            pageStack.push(Qt.resolvedUrl("components/VideoPlayer.qml"), { videoSource: fileUrl })
             break
         }
     }

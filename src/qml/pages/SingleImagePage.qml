@@ -42,7 +42,7 @@ Page {
     id: singleImagePage
 
     //filename of the element we're showing
-    property alias imageSource: singleImage.imageSource
+    property alias imageSource: singleImage.source
 
     property real swipeThreshold: 40
     //number of pixel you have to move before the Pinch Area is disabled

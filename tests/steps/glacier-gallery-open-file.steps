@@ -1,0 +1,8 @@
+# glacier-gallery started with a picture, as the file manager starts it through the desktop file: the gallery opens
+# the picture page. tests/CMakeLists.txt passes Pictures/harbour.png once as a path (%f) and once as a file URL (%u).
+js __window.width = 1280
+js __window.height = 800
+waitfor pageStack.depth === 2 && !pageStack.busy
+expect String(pageStack.currentItem.imageSource).endsWith("/Pictures/harbour.png")
+wait 1500
+shot open-file-01-picture
