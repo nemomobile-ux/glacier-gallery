@@ -181,7 +181,7 @@ PinchArea {
         }
     }
 
-    onPinchUpdated: {
+    onPinchUpdated: (pinch) => {
         //Am I zooming in or out?
         if (pinch.scale > pinch.previousScale) isZoomingOut = false
         else isZoomingOut = true
@@ -220,7 +220,7 @@ PinchArea {
         // updateContentX and updateContentY are called after the scale on the target item updates bindings
     }
 
-    onPinchFinished: {
+    onPinchFinished: (pinch) => {
         lastContentX = connectedFlickable.contentX
         lastContentY = connectedFlickable.contentY
 

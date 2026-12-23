@@ -85,3 +85,8 @@ set_tests_properties(ui_steps ui_steps_empty ui_steps_no_index tst_gallerymodel 
 add_subdirectory(tst_videoplayer)
 add_test(NAME tst_videoplayer COMMAND tst_videoplayer)
 set_tests_properties(tst_videoplayer PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# Double tap and pinch zoom of the picture
+add_subdirectory(tst_imagezoom)
+add_test(NAME tst_imagezoom COMMAND tst_imagezoom)
+set_tests_properties(tst_imagezoom PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
