@@ -31,6 +31,19 @@ TestCase {
         return page
     }
 
+    // The player follows the device like the other pages. Allowed only in landscape, it was turned by 90 degrees on a
+    // landscape screen, where the window content counts as portrait.
+    function test_upright() {
+        const page = pushPlayer()
+        // A page that needs another orientation turns after it has slid in, in a fade of some 100 ms
+        wait(1000)
+        const origin = page.mapToItem(null, 0, 0)
+        const right = page.mapToItem(null, 1, 0)
+        compare(right.x - origin.x, 1, "the page is not rotated")
+        compare(right.y - origin.y, 0, "the page is not rotated")
+        verify(page.width > page.height, "the page is landscape like the window")
+    }
+
     function test_playPauseSeek() {
         const page = pushPlayer()
         const video = findChild(page, "videoItem")

@@ -42,8 +42,6 @@ Page {
 
     property alias videoSource: videoItem.source
 
-    allowedOrientations: Qt.LandscapeOrientation
-
     headerTools: HeaderToolsLayout {
         showBackButton: true
         title: qsTr("Video")
