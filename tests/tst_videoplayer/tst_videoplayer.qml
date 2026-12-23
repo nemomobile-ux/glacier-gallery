@@ -44,6 +44,35 @@ TestCase {
         verify(page.width > page.height, "the page is landscape like the window")
     }
 
+    function visibleThemeIcons(item, icons) {
+        for (let i = 0; i < item.children.length; i++) {
+            const child = item.children[i]
+            if (!child.visible) {
+                continue
+            }
+            const source = String(child.source)
+            if (source.startsWith("image://theme/")) {
+                icons.push(source)
+            }
+            visibleThemeIcons(child, icons)
+        }
+        return icons
+    }
+
+    // A tap on the paused video plays it, so the paused player shows the play icon
+    function test_pausedShowsPlay() {
+        const page = pushPlayer()
+        const video = findChild(page, "videoItem")
+        tryVerify(() => video.position > 0, 10000, "the video plays")
+        compare(visibleThemeIcons(page, []).indexOf("image://theme/play"), -1, "no play icon while playing")
+
+        mouseClick(video, video.width / 2, video.height / 2)
+        tryCompare(video, "playbackState", MediaPlayer.PausedState)
+        const icons = visibleThemeIcons(page, [])
+        verify(icons.indexOf("image://theme/play") >= 0, "the play icon is shown: " + icons)
+        compare(icons.indexOf("image://theme/pause"), -1, "the pause icon is not shown: " + icons)
+    }
+
     function test_playPauseSeek() {
         const page = pushPlayer()
         const video = findChild(page, "videoItem")
