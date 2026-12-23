@@ -45,11 +45,10 @@ Gallery::Gallery(QObject* parent)
     , m_fileToOpen("")
 {
     if (QCoreApplication::arguments().length() > 1) {
-        QString cmd = QCoreApplication::arguments().at(1);
-        if (!cmd.isEmpty()) {
-            if (isVideo(cmd) != -1) {
-                m_fileToOpen = cmd;
-            }
+        // A path (%f in the desktop file) or a file URL (%u)
+        QUrl url = QUrl::fromUserInput(QCoreApplication::arguments().at(1), QDir::currentPath(), QUrl::AssumeLocalFile);
+        if (isVideo(url) != -1) {
+            m_fileToOpen = url.toString();
         }
     }
 }
