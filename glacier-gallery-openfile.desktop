@@ -4,9 +4,10 @@ Type=Application
 Terminal=false
 Name=Gallery
 Exec=/usr/bin/glacier-gallery %f
+Icon=/usr/share/glacier-gallery/images/icon-app-gallery.png
 NoDisplay=true
 X-Osso-Type=application/x-executable
-MimeType=image/*;video/*;
+MimeType=image/bmp;image/gif;image/jpeg;image/png;image/svg+xml;image/tiff;image/webp;video/mp4;video/mpeg;video/ogg;video/quicktime;video/webm;video/x-matroska;
 
 X-MeeGo-Logical-Id=gallery-ap-name
 X-MeeGo-Translation-Catalog=gallery
