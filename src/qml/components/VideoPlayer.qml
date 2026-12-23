@@ -42,8 +42,6 @@ Page {
 
     property alias videoSource: videoItem.source
 
-    allowedOrientations: Qt.LandscapeOrientation
-
     headerTools: HeaderToolsLayout {
         showBackButton: true
         title: qsTr("Video")
@@ -99,15 +97,16 @@ Page {
     }
 
     Slider {
-        minimumValue: 0
-        maximumValue: videoItem.duration
+        objectName: "positionSlider"
+        from: 0
+        to: videoItem.duration
         value: videoItem.position
         anchors.left: parent.left;
         anchors.right: parent.right;
         anchors.bottom: parent.bottom;
         visible: (videoItem.playbackState === MediaPlayer.PausedState)
         z: videoItem.z + 1
-        onValueChanged: {
+        onMoved: {
             videoItem.seek(value)
         }
 
@@ -115,6 +114,7 @@ Page {
 
     Video {
         id: videoItem
+        objectName: "videoItem"
         anchors.fill: parent
         fillMode: VideoOutput.PreserveAspectFit
 
@@ -123,9 +123,9 @@ Page {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: {
+            onClicked: (mouse) => {
                 if (parent.playbackState !== MediaPlayer.PlayingState) {
-                    var r = mouse.x/videoItem.width
+                    const r = mouse.x / videoItem.width
                     if (r < 0.25) {
                         videoItem.seek(videoItem.position - 10000);
                     } else if (r < 0.75) {

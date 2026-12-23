@@ -67,3 +67,9 @@ set_tests_properties(ui_steps ui_steps_empty ui_steps_no_index tst_gallerymodel 
 	TIMEOUT 300
 	RUN_SERIAL TRUE
 	ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${UI_STEPS_QML}")
+
+# The video player page with a 30 second test video, made with
+# ffmpeg -f lavfi -i testsrc2=size=160x90:rate=5:duration=30 -c:v libvpx-vp9 -crf 63 -b:v 0 -g 150 test-pattern.webm
+add_subdirectory(tst_videoplayer)
+add_test(NAME tst_videoplayer COMMAND tst_videoplayer)
+set_tests_properties(tst_videoplayer PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

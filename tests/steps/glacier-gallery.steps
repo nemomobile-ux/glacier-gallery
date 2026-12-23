@@ -4,7 +4,8 @@
 # Nothing has an objectName: the steps tap window coordinates. Landscape 1280x800: header strip on the left (tools
 # from the top, back button at the bottom, a tap on the free strip opens the drawer), tiles of 160 px from x=63.
 # The grid is the first item of the main page: pageStack.get(0).children[0].children[0].
-# Not covered: playing the video (the file is no real video) and swipes, which the steps cannot do.
+# Not covered: playing the video (the file is no real video; tst_videoplayer plays one) and swipes, which the steps
+# cannot do.
 js __window.width = 1280
 js __window.height = 800
 waitfor pageStack.depth === 1 && !pageStack.busy
@@ -111,6 +112,13 @@ tap 143 79
 waitfor pageStack.depth === 2 && !pageStack.busy && pageStack.currentItem.parameterIndex === 0
 wait 1000
 shot 16-video
+# A tap opens the player; the file is no real video, so nothing plays
+tap 640 400
+waitfor pageStack.depth === 3 && !pageStack.busy && String(pageStack.currentItem.videoSource).endsWith("/clip.mp4")
+wait 1000
+shot 16-video-player
+tap 32 768
+waitfor pageStack.depth === 2 && !pageStack.busy
 tap 32 29
 waitfor pageStack.depth === 3 && !pageStack.busy
 wait 1000

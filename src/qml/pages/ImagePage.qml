@@ -145,6 +145,10 @@ Page {
         }
 
         onReleased: {
+            // This area covers the picture, so it opens the player when a video is tapped
+            if (!moving && currentImage.isVideo) {
+                imageController.showVideoPlayer(currentImage.source)
+            }
             firstPressX = 0
             moving = false
 
