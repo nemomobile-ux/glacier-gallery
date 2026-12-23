@@ -66,6 +66,7 @@ DESTDIR=%{buildroot} cmake --build . --target install
 %{_datadir}/applications/glacier-gallery.desktop
 %{_datadir}/applications/glacier-gallery-openfile.desktop
 %{_datadir}/glacier-gallery
+%{_datadir}/icons/hicolor/512x512/apps/glacier-gallery.png
 %{_datadir}/dbus-1/services/org.nemomobile.gallery.service
 
 %files qmlplugin

@@ -15,7 +15,7 @@ jobs:
       extra-packages: >-
         cmake(Qt6QuickTest) dbus-1 localsearch qt6-declarative-imports qtquickcontrols-nemo qt6qmlimport(Nemo.DBus)
         qt6qmlimport(Nemo.Thumbnailer) qt6qmlimport(QtMultimedia) google-opensans-fonts nemo-theme-glacier
-        desktop-file-utils glib2-tools
+        desktop-file-utils glib2-tools hicolor-icon-theme
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
         cmake --build build

@@ -48,5 +48,8 @@ install(FILES org.nemomobile.gallery.service
 	DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services)
 install(DIRECTORY images
 	DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glacier-gallery)
+install(FILES images/icon-app-gallery.png
+	DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512/apps
+	RENAME glacier-gallery.png)
 
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

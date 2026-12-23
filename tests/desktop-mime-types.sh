@@ -2,10 +2,11 @@
 # GIO (the portal, "gio open") finds the gallery for pictures and videos: the desktop files register exact MIME types,
 # because GIO does not match a pattern like image/*. The desktop files go to a private data folder, as the package
 # installs them; their program becomes "true", because GIO skips a desktop file whose program is missing.
-# Usage: desktop-mime-types.sh SOURCE_DIR WORKDIR
+# Usage: desktop-mime-types.sh SOURCE_DIR WORKDIR BUILD_DIR
 set -e
 SOURCE=$1
 WORKDIR=$2
+BUILD=$3
 
 rm -rf "$WORKDIR"
 mkdir -p "$WORKDIR/applications"
@@ -28,12 +29,31 @@ for type in image/jpeg image/png video/mp4; do
     fi
 done
 
-# The portal chooser shows the icon of the desktop file that opens the file: the same one as the app in the launcher
-icon=$(grep '^Icon=' "$SOURCE/glacier-gallery.desktop")
-if grep -qx "$icon" "$SOURCE/glacier-gallery-openfile.desktop"; then
-    echo "PASS  icon"
+# The portal chooser (KDE) shows only icons of the icon theme, not a path: the desktop file that opens files names an
+# icon that the package installs into a folder of the hicolor theme
+icon=$(sed -n 's/^Icon=//p' "$SOURCE/glacier-gallery-openfile.desktop")
+DESTDIR="$WORKDIR/root" cmake --install "$BUILD" > "$WORKDIR/install.log"
+found=""
+for dir in $(sed -n 's/^Directories=//p' /usr/share/icons/hicolor/index.theme | tr ',' ' '); do
+    for file in "$WORKDIR"/root/*/share/icons/hicolor/"$dir/$icon".{png,svg}; do
+        if [ -n "$icon" ] && [ -f "$file" ]; then
+            found=$file
+        fi
+    done
+done
+if [ -n "$found" ]; then
+    echo "PASS  icon $icon: ${found#"$WORKDIR/root"}"
 else
-    echo "FAIL  icon: glacier-gallery-openfile.desktop has no $icon"
+    echo "FAIL  icon: \"$icon\" from glacier-gallery-openfile.desktop is not in the hicolor theme"
     FAILED=1
 fi
+# With StartupNotify GIO and the portal pass an XDG activation token, so lipstick activates the started gallery
+for desktop in glacier-gallery.desktop glacier-gallery-openfile.desktop; do
+    if grep -qx 'StartupNotify=true' "$SOURCE/$desktop"; then
+        echo "PASS  StartupNotify $desktop"
+    else
+        echo "FAIL  StartupNotify: $desktop has no StartupNotify=true"
+        FAILED=1
+    fi
+done
 exit $FAILED

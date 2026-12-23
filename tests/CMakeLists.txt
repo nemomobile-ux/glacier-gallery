@@ -15,9 +15,9 @@ target_link_libraries(tst_trackergallerymodel
 # The test takes the bus name of the indexer, so it needs its own session bus
 add_test(NAME tst_trackergallerymodel COMMAND dbus-run-session -- $<TARGET_FILE:tst_trackergallerymodel>)
 
-# GIO finds the gallery for pictures and videos (needs update-desktop-database and gio)
+# GIO finds the gallery for pictures and videos (needs update-desktop-database and gio), and the icon is in the theme
 add_test(NAME desktop_mime_types COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/desktop-mime-types.sh ${CMAKE_SOURCE_DIR}
-	${CMAKE_CURRENT_BINARY_DIR}/desktop-mime-types)
+	${CMAKE_CURRENT_BINARY_DIR}/desktop-mime-types ${CMAKE_BINARY_DIR})
 
 # UI steps: tests/steps/*.steps run in the application (libglacierapp 1.2.11 runs GLACIER_TEST_STEPS). A stand-in
 # indexer draws the pictures and offers them on a private session bus. Screenshots go to build/screenshots, which

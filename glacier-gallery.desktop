@@ -5,6 +5,7 @@ Terminal=false
 Name=Gallery
 Exec=/usr/bin/glacier-gallery
 Icon=/usr/share/glacier-gallery/images/icon-app-gallery.png
+StartupNotify=true
 Name[ru]=Галерея
 Name[cs]=Fotky
 Name[es_GT]=Galería
