@@ -4,8 +4,7 @@
 # Nothing has an objectName: the steps tap window coordinates. Landscape 1280x800: header strip on the left (tools
 # from the top, back button at the bottom, a tap on the free strip opens the drawer), tiles of 160 px from x=63.
 # The grid is the first item of the main page: pageStack.get(0).children[0].children[0].
-# Not covered: playing the video (the file is no real video; tst_videoplayer plays one) and swipes, which the steps
-# cannot do.
+# Not covered: playing the video (the file is no real video; tst_videoplayer plays one).
 js __window.width = 1280
 js __window.height = 800
 waitfor pageStack.depth === 1 && !pageStack.busy
@@ -68,7 +67,23 @@ waitfor pageStack.currentItem.parameterIndex === 2
 # type sends the quotes too, which do nothing
 type " "
 waitfor pageStack.currentItem.parameterIndex === 3
-js pageStack.currentItem.parameterIndex = 2
+wait 500
+# Swipes: to the left the next picture, to the right the previous one, also from the left quarter of the page, where
+# the back gesture of the window could take the drag. The page starts at x=64; a drag from its edge goes back.
+drag 1000 400 400 400
+waitfor pageStack.currentItem.parameterIndex === 4
+wait 500
+drag 250 400 1000 400
+waitfor !pageStack.busy && pageStack.depth === 2 && pageStack.currentItem.parameterIndex === 3
+wait 500
+drag 500 400 1100 400
+waitfor !pageStack.busy && pageStack.depth === 2 && pageStack.currentItem.parameterIndex === 2
+wait 500
+shot 09-image-swiped-back
+drag 80 400 1000 400
+waitfor pageStack.depth === 1 && !pageStack.busy
+tap 463 79
+waitfor pageStack.depth === 2 && !pageStack.busy && pageStack.currentItem.parameterIndex === 2
 wait 500
 
 # Details: the camera data of harbour.png
@@ -137,6 +152,18 @@ tap 237 150
 waitfor pageStack.depth === 2 && !pageStack.busy && pageStack.currentItem.parameterIndex === 1
 wait 1000
 shot 19-portrait-image
+# Swipes in portrait: the next picture, the previous one from the left quarter, back from the edge
+drag 400 400 50 400
+waitfor pageStack.currentItem.parameterIndex === 2
+wait 500
+drag 100 400 450 400
+waitfor !pageStack.busy && pageStack.depth === 2 && pageStack.currentItem.parameterIndex === 1
+wait 500
+drag 20 400 450 400
+waitfor pageStack.depth === 1 && !pageStack.busy
+tap 237 150
+waitfor pageStack.depth === 2 && !pageStack.busy && pageStack.currentItem.parameterIndex === 1
+wait 500
 tap 449 31
 waitfor pageStack.depth === 3 && !pageStack.busy
 wait 1000
