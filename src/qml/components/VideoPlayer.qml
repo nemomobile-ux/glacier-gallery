@@ -49,16 +49,10 @@ Page {
 
 
     NemoIcon {
+        objectName: "playIcon"
         anchors.centerIn: parent;
         source: "image://theme/play"
-        visible: (videoItem.playbackState === MediaPlayer.StoppedState)
-        z: videoItem.z + 1
-    }
-
-    NemoIcon {
-        anchors.centerIn: parent;
-        source: "image://theme/pause"
-        visible: (videoItem.playbackState === MediaPlayer.PausedState)
+        visible: (videoItem.playbackState !== MediaPlayer.PlayingState)
         z: videoItem.z + 1
     }
 
