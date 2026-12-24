@@ -182,7 +182,17 @@ Page {
                 flickTo.to = 0
             }
 
-            flickTo.start()
+            // A tap leaves the picture in place; the animation would disable this area and lose a double tap
+            if (currentImage.x !== 0) {
+                flickTo.start()
+            }
+        }
+
+        // A double tap shows the picture alone: it hides the header and the thumbnails, the next one shows them again
+        onDoubleClicked: {
+            if (!currentImage.isVideo) {
+                imageController.headerShown = !imageController.headerShown
+            }
         }
 
         onCanceled: {
@@ -195,8 +205,10 @@ Page {
 
     DownListView{
         id: downListView
+        objectName: "thumbnails"
         model: galleryModel
         currentIndex: imageController.parameterIndex
+        visible: imageController.headerShown
 
         width: parent.width
         height: Theme.itemHeightLarge
