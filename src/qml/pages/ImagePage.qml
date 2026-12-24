@@ -124,6 +124,9 @@ Page {
         anchors.fill: parent
 
         property int firstPressX: 0
+        property int firstPressY: 0
+        property real pressContentX: 0
+        property real pressContentY: 0
         property int pinchThreshold: 3
         property bool moving: false
 
@@ -138,9 +141,22 @@ Page {
                 return
             }
             listFlickable.firstPressX = mouseX
+            firstPressY = mouseY
+            pressContentX = currentImage.flickableArea.contentX
+            pressContentY = currentImage.flickableArea.contentY
         }
 
         onPositionChanged: {
+            // A zoomed picture moves under the finger and stays on the page
+            if (currentImage.image.scale > 1) {
+                const flick = currentImage.flickableArea
+                const x = pressContentX + firstPressX - mouseX
+                const y = pressContentY + firstPressY - mouseY
+                flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, x))
+                flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, y))
+                return
+            }
+
             if (Math.abs(firstPressX - mouseX) > pinchThreshold && moving == false) {
                 moving = true
             }
