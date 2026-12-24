@@ -55,6 +55,11 @@ Page {
         pinchImg.resetZoom()
     }
 
+    ImageContainer {
+        id: singleImage
+        pinchingController: pinchImg
+    }
+
     ZoomController {
         id: pinchImg
 
@@ -66,14 +71,42 @@ Page {
         targetContainer: singleImage
     }
 
-    Connections {
-        target: singleImage
-        function onClickedWhileZoomed() { fullScreenModeArea.handleClick() }
-    }
-
     MouseArea {
         id: fullScreenModeArea
+        // The pinch area takes the touch over when a second finger comes
+        parent: pinchImg
         anchors.fill: parent
+
+        property real firstPressX: 0
+        property real firstPressY: 0
+        property real pressContentX: 0
+        property real pressContentY: 0
+
+        // A drag from the edge of the page is the back gesture of the window, any other drag stays here
+        preventStealing: true
+
+        onPressed: (mouse) => {
+            const fromEdge = appWindow.backGestureEdge === Qt.RightEdge ? width - mouse.x : mouse.x
+            if (fromEdge < singleImagePage.backGestureThreshold) {
+                mouse.accepted = false
+                return
+            }
+            firstPressX = mouse.x
+            firstPressY = mouse.y
+            pressContentX = singleImage.flickableArea.contentX
+            pressContentY = singleImage.flickableArea.contentY
+        }
+
+        // A zoomed picture moves under the finger
+        onPositionChanged: (mouse) => {
+            if (singleImage.image.scale > 1) {
+                const flick = singleImage.flickableArea
+                const x = pressContentX + firstPressX - mouse.x
+                const y = pressContentY + firstPressY - mouse.y
+                flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, x))
+                flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, y))
+            }
+        }
 
         function handleClick() {
             if (toolbarTimer.running) {
@@ -91,11 +124,6 @@ Page {
         }
 
         onClicked: handleClick()
-    }
-
-    ImageContainer {
-        id: singleImage
-        pinchingController: pinchImg
     }
 
     headerTools: HeaderToolsLayout {
