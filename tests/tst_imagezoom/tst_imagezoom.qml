@@ -86,16 +86,21 @@ TestCase {
         compare(zoomCalls[0].scale, 2.5)
     }
 
+    // The window holds touch moves until the next frame and merges them, and the pinch scale counts from the finger
+    // distance of the first move that the PinchArea gets. So the first move must arrive alone: the pinch starts at a
+    // distance of 130 px, and the fingers end 300 px apart.
     function test_pinchZoomsIn() {
         const item = createTemporaryObject(zoomComponent, testCase)
         const zoom = item.zoom
         const touch = touchEvent(zoom)
         touch.press(0, zoom, 150, 200).press(1, zoom, 250, 200).commit()
-        for (let step = 1; step <= 10; step++) {
-            touch.move(0, zoom, 150 - step * 5, 200).move(1, zoom, 250 + step * 5, 200).commit()
+        touch.move(0, zoom, 135, 200).move(1, zoom, 265, 200).commit()
+        tryVerify(() => zoom.pinch.active, 1000, "the pinch started")
+        for (let step = 1; step <= 5; step++) {
+            touch.move(0, zoom, 135 - step * 17, 200).move(1, zoom, 265 + step * 17, 200).commit()
         }
-        touch.release(0, zoom, 100, 200).release(1, zoom, 300, 200).commit()
-        verify(item.target.scale > 1.5, "the pinch scaled the picture: " + item.target.scale)
+        touch.release(0, zoom, 50, 200).release(1, zoom, 350, 200).commit()
+        fuzzyCompare(item.target.scale, 300 / 130, 0.01, "the pinch scaled the picture")
         verify(!zoom.isZoomingOut, "spreading the fingers zooms in")
     }
 }
