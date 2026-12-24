@@ -40,10 +40,8 @@ import Nemo.Controls
 Page {
     id: imageSlideshow
 
-    headerTools: HeaderToolsLayout {
-        showBackButton: true
-        title: qsTr("Slideshow")
-    }
+    // The pictures get the whole window; a tap ends the slideshow
+    headerShown: false
 
     property int slideVisibleTime: 4000
 
