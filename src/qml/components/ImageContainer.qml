@@ -95,6 +95,8 @@ Item {
             width: imgContainer.width
             height: imgContainer.height
             fillMode: Image.PreserveAspectFit
+            // The zoom and the flickable count the picture from its top left corner
+            transformOrigin: Item.TopLeft
 
             source: isVideo ? "file:///usr/share/glacier-gallery/images/DefaultVideoThumbnail.jpg" : imgContainer.source
 

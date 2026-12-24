@@ -72,4 +72,56 @@ TestCase {
         verify(appWindow._headerShown, "the window shows the header")
         verify(thumbnails.visible, "the thumbnails show again")
     }
+
+    // The picture of the container that the zoom controls
+    function shownPicture(item) {
+        if (item.pinchingController) {
+            return item.image
+        }
+        for (let i = 0; i < item.children.length; i++) {
+            const picture = shownPicture(item.children[i])
+            if (picture) {
+                return picture
+            }
+        }
+        return null
+    }
+
+    // Two fingers that spread on the picture zoom it in; the page under them must not take the touch
+    function test_pinchZoomsIn() {
+        const page = pushPage()
+        const picture = shownPicture(page)
+        verify(picture, "the page shows a picture")
+        const spot = page.mapToItem(picture, 320, 180)
+        const touch = touchEvent(page)
+        touch.press(0, page, 270, 180).commit()
+        wait(100)
+        touch.stationary(0).press(1, page, 370, 180).commit()
+        wait(100)
+        touch.move(0, page, 255, 180).move(1, page, 385, 180).commit()
+        wait(100)
+        for (let step = 1; step <= 5; step++) {
+            touch.move(0, page, 255 - step * 17, 180).move(1, page, 385 + step * 17, 180).commit()
+            wait(20)
+        }
+        touch.release(0, page, 170, 180).release(1, page, 470, 180).commit()
+        verify(picture.scale > 2, "the pinch scaled the picture, scale " + picture.scale)
+        const shown = picture.mapToItem(page, spot.x, spot.y)
+        fuzzyCompare(shown.x, 320, 10, "the spot between the fingers stays there")
+        fuzzyCompare(shown.y, 180, 10, "the spot between the fingers stays there")
+        compare(page.parameterIndex, 1, "the picture stays")
+    }
+
+    // One finger still swipes to the next picture
+    function test_swipeShowsNext() {
+        const page = pushPage()
+        const touch = touchEvent(page)
+        touch.press(0, page, 400, 180).commit()
+        for (let x = 380; x >= 100; x -= 20) {
+            touch.move(0, page, x, 180).commit()
+            wait(20)
+        }
+        touch.release(0, page, 100, 180).commit()
+        tryCompare(page, "parameterIndex", 2, 3000)
+    }
 }
