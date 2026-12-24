@@ -90,3 +90,8 @@ set_tests_properties(tst_videoplayer PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=off
 add_subdirectory(tst_imagezoom)
 add_test(NAME tst_imagezoom COMMAND tst_imagezoom)
 set_tests_properties(tst_imagezoom PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# The picture page: a double tap hides and shows the header
+add_subdirectory(tst_imagepage)
+add_test(NAME tst_imagepage COMMAND tst_imagepage)
+set_tests_properties(tst_imagepage PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
