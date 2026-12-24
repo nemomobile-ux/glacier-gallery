@@ -287,6 +287,7 @@ Page {
         }
 
         currentImage.x = 0
+        pinchImg.resetZoom()
     }
 
     function showVideoPlayer(fileName) {
