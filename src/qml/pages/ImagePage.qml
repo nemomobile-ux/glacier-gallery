@@ -253,8 +253,6 @@ Page {
     }
 
     function showVideoPlayer(fileName) {
-        pageStack.push(Qt.resolvedUrl("../components/VideoPlayer.qml"),
-                       {videoSource: fileName},
-                       true)
+        pageStack.push(Qt.resolvedUrl("../components/VideoPlayer.qml"), {videoSource: fileName})
     }
 }
