@@ -118,4 +118,26 @@ TestCase {
         verify(flickable.contentX > startX + 100, "the picture moved: contentX " + startX + " -> " + flickable.contentX)
         verify(picture.scale > 2, "the picture stays zoomed")
     }
+
+    // A tap used to set appWindow.fullscreen, which Nemo.Controls for Qt 6 does not have
+    function test_tapKeepsHeader() {
+        const page = pushPage()
+        failOnWarning(/fullscreen/)
+        mouseClick(page, page.width / 2, page.height / 2)
+        wait(500)
+        verify(page.headerShown, "a single tap keeps the header")
+    }
+
+    function test_doubleTapTogglesHeader() {
+        const page = pushPage()
+        verify(page.headerShown, "the header shows at the start")
+        mouseDoubleClickSequence(page, page.width / 2, page.height / 2)
+        tryCompare(page, "headerShown", false)
+        verify(!appWindow._headerShown, "the window hides the header")
+
+        wait(500)
+        mouseDoubleClickSequence(page, page.width / 2, page.height / 2)
+        tryCompare(page, "headerShown", true)
+        verify(appWindow._headerShown, "the window shows the header")
+    }
 }
