@@ -61,12 +61,17 @@ tap 420 760
 waitfor pageStack.currentItem.parameterIndex !== 1
 wait 1000
 shot 09-image-from-strip
-# The keys: right and space show the next picture
+# The keys: right and space show the next picture, left the previous one
 js pageStack.currentItem.parameterIndex = 1
 key Right
 waitfor pageStack.currentItem.parameterIndex === 2
 # type sends the quotes too, which do nothing
 type " "
+waitfor pageStack.currentItem.parameterIndex === 3
+# Left shows the previous picture and stays in the viewer (qtquickcontrols-nemo 6.7.0 leaves the key to the page)
+key Left
+waitfor pageStack.depth === 2 && pageStack.currentItem.parameterIndex === 2
+key Right
 waitfor pageStack.currentItem.parameterIndex === 3
 wait 500
 # Swipes: to the left the next picture, to the right the previous one, also from the left quarter of the page, where

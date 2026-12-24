@@ -67,10 +67,17 @@ Page {
 
     clip: true
 
-    // The right arrow and space show the next picture. The window takes the left arrow: it goes back.
+    // Left shows the previous picture (qtquickcontrols-nemo 6.7.0), Right and Space the next one
     StackView.onActivated: forceActiveFocus()
+    Keys.onLeftPressed: showPrevious()
     Keys.onRightPressed: showNext()
     Keys.onSpacePressed: showNext()
+
+    function showPrevious() {
+        if (parameterIndex > 0) {
+            parameterIndex--
+        }
+    }
 
     function showNext() {
         if (parameterIndex < galleryModel.count - 1) {
