@@ -19,10 +19,10 @@ add_test(NAME tst_trackergallerymodel COMMAND dbus-run-session -- $<TARGET_FILE:
 add_test(NAME desktop_mime_types COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/desktop-mime-types.sh ${CMAKE_SOURCE_DIR}
 	${CMAKE_CURRENT_BINARY_DIR}/desktop-mime-types ${CMAKE_BINARY_DIR})
 
-# UI steps: tests/steps/*.steps run in the application (libglacierapp 1.2.11 runs GLACIER_TEST_STEPS). A stand-in
-# indexer draws the pictures and offers them on a private session bus. Screenshots go to build/screenshots, which
-# the CI uploads.
-find_package(Glacier 1.2.11 COMPONENTS App REQUIRED)
+# UI steps: tests/steps/*.steps run in the application (libglacierapp 1.2.12 runs GLACIER_TEST_STEPS with drag). A
+# stand-in indexer draws the pictures and offers them on a private session bus. Screenshots go to build/screenshots,
+# which the CI uploads.
+find_package(Glacier 1.2.12 COMPONENTS App REQUIRED)
 
 add_executable(ui-steps-indexer ui-steps-indexer.cpp)
 target_link_libraries(ui-steps-indexer

@@ -118,7 +118,16 @@ Page {
         property int pinchThreshold: 3
         property bool moving: false
 
-        onPressed: {
+        // A drag from the edge of the page is the back gesture of the window. Any other drag moves the pictures
+        // in both directions, and the back gesture must not take it over.
+        preventStealing: true
+
+        onPressed: (mouse) => {
+            const fromEdge = appWindow.backGestureEdge === Qt.RightEdge ? width - mouse.x : mouse.x
+            if (fromEdge < imageController.backGestureThreshold) {
+                mouse.accepted = false
+                return
+            }
             listFlickable.firstPressX = mouseX
         }
 
@@ -228,7 +237,7 @@ Page {
             return
         }
 
-        if(parameterIndex > 1) {
+        if(parameterIndex > 0) {
             previosImage.source = galleryModel.get(parameterIndex-1).url;
         } else {
             previosImage.source = "";
