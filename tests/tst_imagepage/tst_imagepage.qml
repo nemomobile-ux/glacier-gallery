@@ -124,4 +124,71 @@ TestCase {
         touch.release(0, page, 100, 180).commit()
         tryCompare(page, "parameterIndex", 2, 3000)
     }
+
+    // Two fingers that spread from 100 px to 300 px apart around (320, 180)
+    function pinchOpen(page) {
+        const touch = touchEvent(page)
+        touch.press(0, page, 270, 180).commit()
+        wait(100)
+        touch.stationary(0).press(1, page, 370, 180).commit()
+        wait(100)
+        touch.move(0, page, 255, 180).move(1, page, 385, 180).commit()
+        wait(100)
+        for (let step = 1; step <= 5; step++) {
+            touch.move(0, page, 255 - step * 17, 180).move(1, page, 385 + step * 17, 180).commit()
+            wait(20)
+        }
+        touch.release(0, page, 170, 180).release(1, page, 470, 180).commit()
+        wait(500)
+    }
+
+    function drag(page, fromX, toX) {
+        const touch = touchEvent(page)
+        touch.press(0, page, fromX, 180).commit()
+        const step = fromX < toX ? 10 : -10
+        for (let x = fromX + step; x !== toX + step; x += step) {
+            touch.move(0, page, x, 180).commit()
+            wait(20)
+        }
+        touch.release(0, page, toX, 180).commit()
+        wait(500)
+    }
+
+    // One finger on a zoomed picture moves the picture, not to the next one
+    function test_dragPansZoomedPicture() {
+        const page = pushPage()
+        const picture = shownPicture(page)
+        pinchOpen(page)
+        verify(picture.scale > 2, "the pinch scaled the picture, scale " + picture.scale)
+        const flickable = picture.parent.parent
+        const startX = flickable.contentX
+        drag(page, 400, 200)
+        compare(page.parameterIndex, 1, "the picture stays")
+        verify(flickable.contentX > startX + 100, "the picture moved: contentX " + startX + " -> " + flickable.contentX)
+        verify(picture.scale > 2, "the picture stays zoomed")
+    }
+
+    // After zooming out with two fingers, one finger swipes to the next picture again
+    function test_zoomOutSwipes() {
+        const page = pushPage()
+        const picture = shownPicture(page)
+        pinchOpen(page)
+        verify(picture.scale > 2, "the pinch scaled the picture, scale " + picture.scale)
+        const touch = touchEvent(page)
+        touch.press(0, page, 170, 180).commit()
+        wait(100)
+        touch.stationary(0).press(1, page, 470, 180).commit()
+        wait(100)
+        touch.move(0, page, 180, 180).move(1, page, 460, 180).commit()
+        wait(100)
+        for (let step = 1; step <= 10; step++) {
+            touch.move(0, page, 180 + step * 12, 180).move(1, page, 460 - step * 12, 180).commit()
+            wait(20)
+        }
+        touch.release(0, page, 300, 180).release(1, page, 340, 180).commit()
+        wait(500)
+        compare(picture.scale, 1, "the picture is back to its size")
+        drag(page, 400, 100)
+        tryCompare(page, "parameterIndex", 2, 3000)
+    }
 }
