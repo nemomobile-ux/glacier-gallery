@@ -119,6 +119,8 @@ Page {
 
     MouseArea {
         id: listFlickable
+        // The pinch area takes the touch over when a second finger comes
+        parent: pinchImg
         anchors.fill: parent
 
         property int firstPressX: 0
