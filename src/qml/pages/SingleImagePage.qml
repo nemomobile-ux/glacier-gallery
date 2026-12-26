@@ -108,22 +108,8 @@ Page {
             }
         }
 
-        function handleClick() {
-            if (toolbarTimer.running) {
-                toolbarTimer.stop()
-            } else {
-                toolbarTimer.start()
-            }
-        }
-
-        //we use this to be able to not call singleclick handlers when the user is actually doubleclicking
-        Timer {
-            id: toolbarTimer
-            interval: 350
-            onTriggered: appWindow.fullscreen = !appWindow.fullscreen
-        }
-
-        onClicked: handleClick()
+        // A double tap shows the picture alone, without the header; the next one shows the header again
+        onDoubleClicked: singleImagePage.headerShown = !singleImagePage.headerShown
     }
 
     headerTools: HeaderToolsLayout {
