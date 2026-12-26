@@ -191,4 +191,22 @@ TestCase {
         drag(page, 400, 100)
         tryCompare(page, "parameterIndex", 2, 3000)
     }
+
+    // Another picture, by arrow key or thumbnail, starts at its own size
+    function test_otherPictureIsNotZoomed() {
+        const page = pushPage()
+        const picture = shownPicture(page)
+        pinchOpen(page)
+        verify(picture.scale > 2, "the pinch scaled the picture, scale " + picture.scale)
+        keyClick(Qt.Key_Right)
+        compare(page.parameterIndex, 2, "the arrow key shows the next picture")
+        compare(picture.scale, 1, "the next picture is not zoomed")
+        compare(picture.parent.parent.contentX, 0, "the next picture starts at its left edge")
+
+        pinchOpen(page)
+        verify(picture.scale > 2, "the pinch scaled the picture, scale " + picture.scale)
+        findChild(page, "thumbnails").currentIndex = 0
+        compare(page.parameterIndex, 0, "the thumbnail shows the first picture")
+        compare(picture.scale, 1, "the first picture is not zoomed")
+    }
 }
