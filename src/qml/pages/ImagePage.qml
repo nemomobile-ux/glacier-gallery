@@ -36,6 +36,7 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
+import org.glacier.transferengine 1.0
 
 import "../components"
 
@@ -54,6 +55,16 @@ Page {
                 iconSource: "image://theme/pencil-alt"
                 onClicked: {
                     pageStack.push(Qt.resolvedUrl("ImageEditorPage.qml"), {source: galleryModel.get(parameterIndex).url});
+                }
+            },
+            ToolButton{
+                iconSource: "image://theme/share-alt"
+                onClicked: {
+                    var item = galleryModel.get(parameterIndex)
+                    pageStack.push(sharePageComponent, {
+                        resourceUrl: item.url,
+                        resourceMime: item.mimeType ? item.mimeType : (currentImage.isVideo ? "video/*" : "image/*")
+                    })
                 }
             },
             ToolButton{
@@ -232,5 +243,35 @@ Page {
         pageStack.push(Qt.resolvedUrl("../components/VideoPlayer.qml"),
                        {videoSource: fileName},
                        true)
+    }
+
+    Component {
+        id: sharePageComponent
+
+        Page {
+            id: sharePage
+
+            property string resourceUrl: ""
+            property string resourceMime: "image/*"
+
+            headerTools: HeaderToolsLayout {
+                showBackButton: true
+                title: qsTr("Share")
+            }
+
+            ShareSheet {
+                anchors.fill: parent
+                resources: [{
+                    "url": sharePage.resourceUrl,
+                    "mimeType": sharePage.resourceMime
+                }]
+
+                onClosed: {
+                    if (pageStack.depth > 1) {
+                        pageStack.pop()
+                    }
+                }
+            }
+        }
     }
 }
