@@ -73,9 +73,12 @@ set_tests_properties(ui_steps PROPERTIES
 	ENVIRONMENT "${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery.steps")
 set_tests_properties(ui_steps_empty PROPERTIES
 	ENVIRONMENT "${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery-empty.steps")
-set_tests_properties(tst_gallerymodel PROPERTIES ENVIRONMENT "${UI_STEPS_ENVIRONMENT}")
-set_tests_properties(ui_steps ui_steps_empty ui_steps_no_index tst_gallerymodel ui_steps_open_file ui_steps_open_url
-	PROPERTIES
+# The grid of the module shows a spinner while the model loads
+add_subdirectory(tst_galleryview)
+add_test(NAME tst_galleryview COMMAND tst_galleryview)
+set_tests_properties(tst_gallerymodel tst_galleryview PROPERTIES ENVIRONMENT "${UI_STEPS_ENVIRONMENT}")
+set_tests_properties(ui_steps ui_steps_empty ui_steps_no_index tst_gallerymodel tst_galleryview ui_steps_open_file
+	ui_steps_open_url PROPERTIES
 	TIMEOUT 300
 	RUN_SERIAL TRUE
 	ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${UI_STEPS_QML}")
