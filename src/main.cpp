@@ -44,7 +44,7 @@
 Q_DECL_EXPORT int main(int argc, char** argv)
 {
     QGuiApplication* app = GlacierApp::app(argc, argv);
-    app->setOrganizationName("NemoMobile");
+    app->setOrganizationName("org.nemomobile");
 
     QQmlApplicationEngine* engine = GlacierApp::engine(app);
     QQmlContext* context = engine->rootContext();
