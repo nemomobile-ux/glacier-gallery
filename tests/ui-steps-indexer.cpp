@@ -18,8 +18,9 @@
 // Stand-in for the file indexer in the UI steps test: draws a few pictures into a folder, puts them into an index
 // in memory with the data the indexer would store, offers the index on the session bus under the name of the
 // indexer, then runs the application and returns its exit code.
-// Usage: ui-steps-indexer [--empty] FOLDER APPLICATION [ARGUMENTS...]
+// Usage: ui-steps-indexer [--empty | --many COUNT] FOLDER APPLICATION [ARGUMENTS...]
 // --empty: no files, for the steps of an empty gallery. Run it in its own session bus (dbus-run-session).
+// --many COUNT: COUNT more pictures, so that the grid still loads thumbnails for a while.
 
 #include <gio/gio.h>
 #include <libtracker-sparql/tracker-sparql.h>
@@ -101,8 +102,14 @@ int main(int argc, char* argv[])
     if (empty) {
         arguments.removeFirst();
     }
+    int moreCount = 0;
+    if (arguments.size() > 1 && arguments.first() == "--many") {
+        moreCount = arguments.at(1).toInt();
+        arguments.remove(0, 2);
+    }
     if (arguments.size() < 2) {
-        QTextStream(stderr) << "usage: ui-steps-indexer [--empty] FOLDER APPLICATION [ARGUMENTS...]" << Qt::endl;
+        QTextStream(stderr) << "usage: ui-steps-indexer [--empty | --many COUNT] FOLDER APPLICATION [ARGUMENTS...]"
+                            << Qt::endl;
         return 2;
     }
     const QString folder = arguments.takeFirst();
@@ -124,6 +131,13 @@ int main(int argc, char* argv[])
     if (!empty) {
         for (const Picture& picture : pictures) {
             const QString path = folder + "/" + picture.name;
+            if (!drawPicture(picture, path) || !addFile(index, path, "nmm:Photo", "image/png", picture.modified, "")) {
+                return 2;
+            }
+        }
+        for (int i = 0; i < moreCount; ++i) {
+            const Picture picture = { "more.png", 1200, 900, 0xff868e96, "2024-01-01T00:00:00Z" };
+            const QString path = folder + QString("/more-%1.png").arg(i, 3, 10, QChar('0'));
             if (!drawPicture(picture, path) || !addFile(index, path, "nmm:Photo", "image/png", picture.modified, "")) {
                 return 2;
             }
