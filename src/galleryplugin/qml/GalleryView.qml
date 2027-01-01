@@ -68,10 +68,15 @@ GridView {
     cellWidth: thumbnailSize + padding
     cacheBuffer: cellHeight * 3
 
+    // Children of a GridView go into its contentItem, which is empty while the model loads: put it on the view.
+    // The Spinner has no size of its own.
     Spinner {
-        anchors.centerIn: parent;
-        visible: parent.model.loading && !parent.model.error
-        enabled: parent.model.loading
+        parent: grid
+        anchors.centerIn: parent
+        width: Theme.itemHeightExtraLarge
+        height: width
+        visible: grid.model.loading && !grid.model.error
+        enabled: visible
     }
 
 }
