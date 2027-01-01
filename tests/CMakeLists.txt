@@ -69,6 +69,15 @@ add_test(NAME ui_steps_open_url COMMAND dbus-run-session -- $<TARGET_FILE:ui-ste
 	$<TARGET_FILE:glacier-gallery> file://${UI_STEPS_HOME}/Pictures/harbour.png)
 set_tests_properties(ui_steps_open_file ui_steps_open_url PROPERTIES ENVIRONMENT
 	"${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery-open-file.steps")
+# Quit while the grid still loads thumbnails: no crash on quit (needs libglacierapp 1.3.2)
+add_test(NAME ui_steps_quit_loading COMMAND dbus-run-session -- $<TARGET_FILE:ui-steps-indexer> --many 120
+	${UI_STEPS_HOME}/Pictures $<TARGET_FILE:glacier-gallery>)
+set_tests_properties(ui_steps_quit_loading PROPERTIES
+	ENVIRONMENT
+	"${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery-quit-loading.steps"
+	TIMEOUT 300
+	RUN_SERIAL TRUE
+	ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${UI_STEPS_QML}")
 set_tests_properties(ui_steps PROPERTIES
 	ENVIRONMENT "${UI_STEPS_ENVIRONMENT};GLACIER_TEST_STEPS=${CMAKE_CURRENT_SOURCE_DIR}/steps/glacier-gallery.steps")
 set_tests_properties(ui_steps_empty PROPERTIES

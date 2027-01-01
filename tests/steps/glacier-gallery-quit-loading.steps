@@ -1,0 +1,4 @@
+# glacier-gallery with many pictures quits as soon as the grid has its model, while the thumbnails still load. The
+# image loading thread must end before the exit handlers run, or the app crashes on quit (the test sees exit code 3).
+waitfor pageStack.depth === 1 && !pageStack.busy
+waitfor !pageStack.get(0).children[0].children[0].model.loading
