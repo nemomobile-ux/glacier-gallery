@@ -14,3 +14,8 @@ Name[nl]=Galerij
 Name[fi]=Galleria
 Name[pl]=Galeria
 Name[uk]=Галерея
+
+[X-Sailjail]
+Permissions=Pictures;Videos;Audio;MediaIndexing
+OrganizationName=org.nemomobile
+ApplicationName=glacier-gallery
